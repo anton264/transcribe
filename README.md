@@ -10,6 +10,29 @@ The script requires several Python packages to run. You can install them using t
 pip install -r requirements.txt
 ```
 
+### Using uv (recommended)
+
+[uv](https://docs.astral.sh/uv/) is a fast Python package and environment manager. Install it first:
+
+```bash
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# or with Homebrew
+brew install uv
+```
+
+Create a virtual environment and install the dependencies:
+
+```bash
+uv venv                               # creates .venv (respects requires-python in pyproject.toml)
+source .venv/bin/activate             # Windows: .venv\Scripts\activate
+uv pip install -r requirements.txt
+```
+
+uv downloads a matching Python version automatically if one isn't installed. To pin a specific version, pass it explicitly, e.g. `uv venv --python 3.12`.
+
+With the environment activated, run the scripts as usual (`python process_audio.py ...`, `python app.py`). Run `deactivate` to leave the environment.
+
 Additionally, `pydub` requires `ffmpeg` to be installed on your system to handle audio conversion.
 
 - **Ubuntu/Debian:** `sudo apt-get install ffmpeg`

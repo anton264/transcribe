@@ -53,6 +53,23 @@
                         <label for="include_transcription">Include full transcription in document</label>
                     </div>
 
+                    <details class="form-group prompt-settings" id="prompt-settings">
+                        <summary>Customize AI prompt & instructions</summary>
+
+                        <div class="form-group">
+                            <label for="prompt">Prompt</label>
+                            <textarea id="prompt" name="prompt" rows="6" data-default="{{ default_prompt }}">{{ default_prompt }}</textarea>
+                            <small class="field-hint">Your notes and the transcription are added after this text automatically.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="system_instructions">System instructions</label>
+                            <textarea id="system_instructions" name="system_instructions" rows="3" data-default="{{ default_system_instructions }}">{{ default_system_instructions }}</textarea>
+                        </div>
+
+                        <button type="button" class="btn secondary-btn" id="reset-prompt-btn">Reset to default</button>
+                    </details>
+
                     <button type="submit" class="btn primary-btn" id="submit-btn">
                         <span>Process Audio</span>
                         <div class="spinner hidden" id="btn-spinner"></div>

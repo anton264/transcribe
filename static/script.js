@@ -223,7 +223,10 @@ document.addEventListener('DOMContentLoaded', () => {
         currentTaskId = null;
         if (pollInterval) clearInterval(pollInterval);
 
+        // Keep a customized prompt when starting over with a new file
+        const savedPrompts = promptFields.map(f => f.value);
         uploadForm.reset();
+        promptFields.forEach((f, i) => { f.value = savedPrompts[i]; });
         updateFileMessage();
 
         uploadSection.classList.remove('hidden');
@@ -232,6 +235,16 @@ document.addEventListener('DOMContentLoaded', () => {
         reviewReadyContainer.classList.add('hidden');
         errorContainer.classList.add('hidden');
     }
+
+    // ─── Prompt customization ────────────────────────────────────────────
+    const promptFields = [
+        document.getElementById('prompt'),
+        document.getElementById('system_instructions'),
+    ];
+
+    document.getElementById('reset-prompt-btn').addEventListener('click', () => {
+        promptFields.forEach(f => { f.value = f.dataset.default; });
+    });
 
     resetBtn.addEventListener('click', (e) => {
         e.preventDefault();

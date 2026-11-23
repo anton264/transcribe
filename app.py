@@ -25,6 +25,20 @@ os.makedirs(app.config['OUTPUT_FOLDER'], exist_ok=True)
 # Format: { task_id: {"status": ..., "original_name": ..., "created_at": ..., ...} }
 tasks = {}
 
+# Default AI prompt and system instructions. The user can edit both in the
+# upload form; notes and transcription are always appended to the prompt.
+DEFAULT_PROMPT = (
+    "Summarize the following notes and transcription. "
+    "Write the summary as minutes from a meeting, making it structured and easy to read. "
+    "Start the response with a fitting H1 title (# Title) based on the content instead of using a generic summary headline. "
+    "Use clear headings, bullet points, and highlight key decisions or action items. "
+    "Write the output in Swedish:"
+)
+DEFAULT_SYSTEM_INSTRUCTIONS = (
+    "You are a helpful assistant that summarizes meeting notes "
+    "and transcriptions into structured, readable minutes in Swedish."
+)
+
 
 def _make_output_basename(original_filename):
     """Generate a date-stamped, human-readable base name from the original filename."""
@@ -87,7 +101,8 @@ def _scan_output_files():
     return files
 
 
-def process_file_in_background(task_id, file_path, notes, not_swedish, include_notes=True, include_transcription=True):
+def process_file_in_background(task_id, file_path, notes, not_swedish, include_notes=True, include_transcription=True,
+                               prompt_text=DEFAULT_PROMPT, system_instructions=DEFAULT_SYSTEM_INSTRUCTIONS):
     try:
         # Check cancellation before each step
         if tasks[task_id].get('cancelled'):
@@ -126,11 +141,7 @@ def process_file_in_background(task_id, file_path, notes, not_swedish, include_n
 
         # Build prompt for the Antigravity SDK
         prompt = (
-            "Summarize the following notes and transcription. "
-            "Write the summary as minutes from a meeting, making it structured and easy to read. "
-            "Start the response with a fitting H1 title (# Title) based on the content instead of using a generic summary headline. "
-            "Use clear headings, bullet points, and highlight key decisions or action items. "
-            "Write the output in Swedish:\n\n"
+            f"{prompt_text.strip()}\n\n"
             f"Notes:\n{notes}\n\n"
             f"Transcription:\n{transcription_text}"
         )
@@ -138,10 +149,7 @@ def process_file_in_background(task_id, file_path, notes, not_swedish, include_n
         # Call the Antigravity SDK
         async def _generate_summary():
             config = LocalAgentConfig(
-                system_instructions=(
-                    "You are a helpful assistant that summarizes meeting notes "
-                    "and transcriptions into structured, readable minutes in Swedish."
-                ),
+                system_instructions=system_instructions,
             )
             async with Agent(config) as agent:
                 response = await agent.chat(prompt)
@@ -190,7 +198,11 @@ def process_file_in_background(task_id, file_path, notes, not_swedish, include_n
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    return render_template(
+        'index.html',
+        default_prompt=DEFAULT_PROMPT,
+        default_system_instructions=DEFAULT_SYSTEM_INSTRUCTIONS,
+    )
 
 
 # ─── Upload & Status (existing, updated) ──────────────────────────────────────
@@ -208,6 +220,9 @@ def upload_file():
     not_swedish = 'not_swedish' in request.form
     include_notes = 'include_notes' in request.form
     include_transcription = 'include_transcription' in request.form
+    # Fall back to the defaults if the user cleared a field
+    prompt_text = request.form.get('prompt', '').strip() or DEFAULT_PROMPT
+    system_instructions = request.form.get('system_instructions', '').strip() or DEFAULT_SYSTEM_INSTRUCTIONS
 
     task_id = str(uuid.uuid4())
     original_filename = file.filename
@@ -229,7 +244,8 @@ def upload_file():
     # Start background thread
     thread = threading.Thread(
         target=process_file_in_background,
-        args=(task_id, file_path, notes, not_swedish, include_notes, include_transcription)
+        args=(task_id, file_path, notes, not_swedish, include_notes, include_transcription,
+              prompt_text, system_instructions)
     )
     thread.start()
 

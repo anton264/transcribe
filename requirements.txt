@@ -6,3 +6,4 @@ pydub
 datasets
 google-antigravity
 flask
+audioop-lts; python_version >= "3.13"
