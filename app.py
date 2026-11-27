@@ -102,7 +102,8 @@ def _scan_output_files():
 
 
 def process_file_in_background(task_id, file_path, notes, not_swedish, include_notes=True, include_transcription=True,
-                               prompt_text=DEFAULT_PROMPT, system_instructions=DEFAULT_SYSTEM_INSTRUCTIONS):
+                               prompt_text=DEFAULT_PROMPT, system_instructions=DEFAULT_SYSTEM_INSTRUCTIONS,
+                               transcription_only=False):
     try:
         # Check cancellation before each step
         if tasks[task_id].get('cancelled'):
@@ -135,6 +136,22 @@ def process_file_in_background(task_id, file_path, notes, not_swedish, include_n
 
         if tasks[task_id].get('cancelled'):
             tasks[task_id]['status'] = 'Cancelled'
+            return
+
+        if transcription_only:
+            # Skip the AI step: title + (optional) notes + transcription
+            title = os.path.splitext(original_name)[0].replace('_', ' ').strip() or 'Transcription'
+            final_content = f"# {title}\n\n"
+            if include_notes and notes.strip():
+                final_content += f"## Notes\n\n{notes}\n\n"
+            final_content += f"## Transcription\n\n{transcription_text}\n"
+
+            with open(md_path, 'w', encoding='utf-8') as f:
+                f.write(final_content)
+
+            tasks[task_id]['status'] = 'Review Ready'
+            tasks[task_id]['result_file_md'] = md_path
+            tasks[task_id]['output_basename'] = output_basename
             return
 
         tasks[task_id]['status'] = 'Generating summary with Antigravity AI...'
@@ -220,6 +237,7 @@ def upload_file():
     not_swedish = 'not_swedish' in request.form
     include_notes = 'include_notes' in request.form
     include_transcription = 'include_transcription' in request.form
+    transcription_only = 'transcription_only' in request.form
     # Fall back to the defaults if the user cleared a field
     prompt_text = request.form.get('prompt', '').strip() or DEFAULT_PROMPT
     system_instructions = request.form.get('system_instructions', '').strip() or DEFAULT_SYSTEM_INSTRUCTIONS
@@ -239,13 +257,14 @@ def upload_file():
         'output_basename': None,
         'error': None,
         'cancelled': False,
+        'transcription_only': transcription_only,
     }
 
     # Start background thread
     thread = threading.Thread(
         target=process_file_in_background,
         args=(task_id, file_path, notes, not_swedish, include_notes, include_transcription,
-              prompt_text, system_instructions)
+              prompt_text, system_instructions, transcription_only)
     )
     thread.start()
 

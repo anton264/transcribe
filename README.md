@@ -1,6 +1,6 @@
 # Transcribe
 
-A Python script to convert audio files to MP3 format and transcribe them using the Hugging Face Whisper pipeline. Specifically, it uses the `KBLab/kb-whisper-large` model, which is optimized for Swedish transcription.
+A Python script to convert audio files to MP3 format and transcribe them using faster-whisper (CTranslate2). Specifically, it uses [`BrassBones/kb-whisper-large-subtitle-ct2`](https://huggingface.co/BrassBones/kb-whisper-large-subtitle-ct2), a CTranslate2 conversion of the `subtitle` revision of `KBLab/kb-whisper-large`, run with faster-whisper.
 
 ## Requirements
 
@@ -49,7 +49,7 @@ python process_audio.py <path_to_audio_file>
 ### What the script does:
 
 1. **Audio Conversion**: If the input file is not already an MP3, it will be converted to a 192k bitrate MP3 file (saved as `<original_filename>.mp3`).
-2. **Transcription**: The audio is processed using the `KBLab/kb-whisper-large` model. The transcription task is configured for the Swedish language (`"language": "sv"`).
+2. **Transcription**: The audio is processed with faster-whisper using the `BrassBones/kb-whisper-large-subtitle-ct2` model. The transcription task is configured for the Swedish language (`"language": "sv"`).
 3. **Output**: The transcribed text is saved to a markdown file named `<original_filename>.md`.
 
 ## Hardware Acceleration
@@ -116,7 +116,7 @@ The app will be available at `http://localhost:5001`.
 |-------|---------|
 | `outputs/` | Generated markdown and PDF files |
 | `uploads/` | Uploaded audio files |
-| `cache/` | Hugging Face model cache (avoids re-downloading) |
+| `cache/` | faster-whisper / Hugging Face model cache (avoids re-downloading) |
 
 ### Building the image locally
 
