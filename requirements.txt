@@ -1,8 +1,7 @@
-transformers
-librosa
-accelerate
-soundfile
+faster-whisper
+ctranslate2>=4.9  # 4.9 adds the Apple Metal (mps) backend
+av<19  # av 19 removed open(metadata_errors=...) used by faster-whisper 1.2.1
 pydub
-datasets
 google-antigravity
 flask
+audioop-lts; python_version >= "3.13"

@@ -1,11 +1,15 @@
 # ── Base image with CUDA support for GPU transcription ────────────────────────
-FROM docker.io/pytorch/pytorch:2.12.0-cuda13.2-cudnn9-runtime
+# CTranslate2 (faster-whisper) pip wheels are built against CUDA 12 + cuDNN 9.
+FROM docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
 # ── System dependencies ──────────────────────────────────────────────────────
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python-is-python3 \
     ffmpeg \
     curl \
     pandoc \

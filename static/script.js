@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showError('Failed to upload file. Please try again.');
         } finally {
             // Reset button state
-            btnText.textContent = 'Process Audio';
+            updateTranscriptionOnly();
             btnSpinner.classList.add('hidden');
             submitBtn.disabled = false;
         }
@@ -204,6 +204,9 @@ document.addEventListener('DOMContentLoaded', () => {
         errorContainer.classList.add('hidden');
         reviewReadyContainer.classList.remove('hidden');
 
+        document.getElementById('review-ready-title').textContent =
+            data && data.transcription_only ? 'Transcription Ready for Review' : 'Summary Ready for Review';
+
         // Store the basename for editor
         if (data && data.output_basename) {
             reviewReadyContainer.dataset.filename = data.output_basename;
@@ -223,8 +226,12 @@ document.addEventListener('DOMContentLoaded', () => {
         currentTaskId = null;
         if (pollInterval) clearInterval(pollInterval);
 
+        // Keep a customized prompt when starting over with a new file
+        const savedPrompts = promptFields.map(f => f.value);
         uploadForm.reset();
+        promptFields.forEach((f, i) => { f.value = savedPrompts[i]; });
         updateFileMessage();
+        updateTranscriptionOnly();
 
         uploadSection.classList.remove('hidden');
         statusSection.classList.add('hidden');
@@ -232,6 +239,27 @@ document.addEventListener('DOMContentLoaded', () => {
         reviewReadyContainer.classList.add('hidden');
         errorContainer.classList.add('hidden');
     }
+
+    // ─── Prompt customization ────────────────────────────────────────────
+    const promptFields = [
+        document.getElementById('prompt'),
+        document.getElementById('system_instructions'),
+    ];
+
+    document.getElementById('reset-prompt-btn').addEventListener('click', () => {
+        promptFields.forEach(f => { f.value = f.dataset.default; });
+    });
+
+    // ─── Transcription-only mode ─────────────────────────────────────────
+    // Hide options that only apply to the AI summary.
+    const transcriptionOnlyBox = document.getElementById('transcription_only');
+    function updateTranscriptionOnly() {
+        const on = transcriptionOnlyBox.checked;
+        document.getElementById('prompt-settings').classList.toggle('hidden', on);
+        document.getElementById('include-transcription-group').classList.toggle('hidden', on);
+        btnText.textContent = on ? 'Transcribe Audio' : 'Process Audio';
+    }
+    transcriptionOnlyBox.addEventListener('change', updateTranscriptionOnly);
 
     resetBtn.addEventListener('click', (e) => {
         e.preventDefault();

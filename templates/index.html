@@ -44,14 +44,36 @@
                     </div>
 
                     <div class="form-group checkbox-group">
+                        <input type="checkbox" id="transcription_only" name="transcription_only">
+                        <label for="transcription_only">Transcription only (skip AI summary)</label>
+                    </div>
+
+                    <div class="form-group checkbox-group">
                         <input type="checkbox" id="include_notes" name="include_notes" checked>
                         <label for="include_notes">Include original notes in document</label>
                     </div>
 
-                    <div class="form-group checkbox-group">
+                    <div class="form-group checkbox-group" id="include-transcription-group">
                         <input type="checkbox" id="include_transcription" name="include_transcription" checked>
                         <label for="include_transcription">Include full transcription in document</label>
                     </div>
+
+                    <details class="form-group prompt-settings" id="prompt-settings">
+                        <summary>Customize AI prompt & instructions</summary>
+
+                        <div class="form-group">
+                            <label for="prompt">Prompt</label>
+                            <textarea id="prompt" name="prompt" rows="6" data-default="{{ default_prompt }}">{{ default_prompt }}</textarea>
+                            <small class="field-hint">Your notes and the transcription are added after this text automatically.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="system_instructions">System instructions</label>
+                            <textarea id="system_instructions" name="system_instructions" rows="3" data-default="{{ default_system_instructions }}">{{ default_system_instructions }}</textarea>
+                        </div>
+
+                        <button type="button" class="btn secondary-btn" id="reset-prompt-btn">Reset to default</button>
+                    </details>
 
                     <button type="submit" class="btn primary-btn" id="submit-btn">
                         <span>Process Audio</span>
@@ -80,7 +102,7 @@
 
                 <div id="review-ready-container" class="hidden">
                     <div class="success-icon">📝</div>
-                    <h3>Summary Ready for Review</h3>
+                    <h3 id="review-ready-title">Summary Ready for Review</h3>
                     <p>Your markdown has been generated. Review and edit before creating the PDF.</p>
                     <button id="open-editor-btn" class="btn primary-btn">Open Editor</button>
                     <button id="skip-edit-btn" class="btn secondary-btn" style="margin-top: 0.75rem;">Skip & Generate PDF</button>
